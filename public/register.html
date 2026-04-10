@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntrusionX - Provisioning</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <h2 class="glitch-text">PROVISION ENTITY</h2>
+            <p class="subtitle">Register to the access grid</p>
+
+            <form id="registerForm">
+                <div class="input-group">
+                    <label for="username">REQUESTED ACCESS ID</label>
+                    <input type="text" id="username" required autocomplete="username" placeholder="NEW_USER">
+                </div>
+                <div class="input-group">
+                    <label for="password">CREATE ENCRYPTION KEY</label>
+                    <input type="password" id="password" required autocomplete="new-password" placeholder="••••••••">
+                    <div class="strength-meter"><div class="strength-bar" id="strength-bar"></div></div>
+                </div>
+                <button type="submit" class="btn">Execute Provisioning</button>
+            </form>
+
+            <div class="footer-link">
+                Already provisioned? <a href="/login.html">Establish Connection</a>
+            </div>
+        </div>
+    </div>
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

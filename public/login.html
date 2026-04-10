@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntrusionX - Authentication</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <h2 class="glitch-text">SECURE LOGIN</h2>
+            <p class="subtitle">Authenticate Entity to proceed</p>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">ACCESS ID</label>
+                    <input type="text" id="username" required autocomplete="username" placeholder="SYS_ADMIN">
+                </div>
+                <div class="input-group">
+                    <label for="password">SECURITY KEY</label>
+                    <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••">
+                </div>
+
+                <div id="otp-section" class="hidden">
+                    <div class="input-group">
+                        <label for="otp" style="color: var(--danger-red);">2FA OTP REQUIRED</label>
+                        <input type="text" id="otp" placeholder="XXX-XXX" style="border-color: var(--danger-red);">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="loginBtn">Initialize Auth_Seq //></button>
+            </form>
+
+            <div class="footer-link">
+                Entity not found? <a href="/register.html">Request Provisioning</a>
+            </div>
+        </div>
+    </div>
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

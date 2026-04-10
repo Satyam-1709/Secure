@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntrusionX - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Dashboard Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">INTRUSION-X</div>
+            <div class="nav-menu">
+                <div class="nav-item active">OVERVIEW</div>
+                <div class="nav-item">THREAT INTEL</div>
+                <div class="nav-item">NETWORK LOGS</div>
+                <div class="nav-item">SETTINGS</div>
+            </div>
+            <div style="flex: 1;"></div>
+            <button id="logoutBtn" class="btn btn-outline" style="border-color: var(--danger-red); color: var(--danger-red);">SEVER CONNECTION</button>
+        </div>
+
+        <div class="main-content" id="dashboard-content" class="hidden">
+            <div class="topbar">
+                <h2 style="color: var(--neon-blue); margin: 0; display: flex; align-items: center; gap: 15px;">
+                    <div class="radar-container" style="width: 30px; height: 30px;"><div class="radar-sweep"></div></div>
+                    DEFENSE GRID ACTIVE
+                </h2>
+                <div class="profile-tag">USER: <span id="profileName">--</span></div>
+            </div>
+
+            <!-- Threat Simulation Panel -->
+            <div class="threat-panel hidden" id="threatPanel">
+                <h3 class="blinking">⚠️ CRITICAL THREAT DETECTED</h3>
+                <p>Unauthorized access attempt blocked from IP: 192.168.x.x</p>
+                <div class="threat-log" id="threatLog"></div>
+                <button class="btn btn-danger" style="margin-top: 1rem; width: auto;" onclick="document.getElementById('threatPanel').classList.add('hidden');">NEUTRALIZE THREAT</button>
+            </div>
+
+            <div class="flex-between" style="margin-bottom: 1.5rem;">
+                <h3 style="color: var(--text-main); margin: 0;">AI MONITORING MODULE</h3>
+                <button class="btn btn-danger" id="simulateAttackBtn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;">SIMULATE ATTACK</button>
+            </div>
+
+            <div class="grid-cards">
+                <div class="card">
+                    <h3>SESSION STATUS</h3>
+                    <p style="color: var(--neon-green);" class="blinking">ACTIVE & SECURE</p>
+                </div>
+                <div class="card">
+                    <h3>THREAT LEVEL</h3>
+                    <p id="threatLevelStatus" style="color: var(--neon-blue);">NOMINAL</p>
+                </div>
+                <div class="card">
+                    <h3>SYSTEM ID</h3>
+                    <p id="userId">--</p>
+                </div>
+                <div class="card">
+                    <h3>PROVISIONED AT</h3>
+                    <p id="createdAt" style="font-size: 1.1rem;">--</p>
+                </div>
+                <div class="card">
+                    <h3>LAST AUTHENTICATION</h3>
+                    <p id="lastLogin" style="font-size: 1.1rem;">--</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>LIVE BEHAVIOR TRACKING</h3>
+                <div class="threat-log" id="behaviorLog" style="height: 180px; background: rgba(0,0,0,0.8);">
+                    <p>[SYS] Initializing AI Monitoring Protocol...</p>
+                    <p>[AI] Baseline behavior established.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>
