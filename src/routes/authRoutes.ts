@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { register, login, logout, getMe, updateProfile, deleteAccount, getAllUsers } from '../controllers/authController';
+import { register, login, logout, getMe, updateProfile, deleteAccount, getAllUsers, requestOTP, verifyOTP } from '../controllers/authController';
 import { validate, registerSchema, loginSchema } from '../middlewares/validation';
 import rateLimit from 'express-rate-limit';
 
@@ -20,6 +20,8 @@ const requireAuth = (req: Request, res: Response, next: NextFunction) => {
 };
 
 router.post('/register', authLimiter, validate(registerSchema), register);
+router.post('/request-otp', authLimiter, requestOTP);
+router.post('/verify-otp', authLimiter, verifyOTP);
 router.post('/login', authLimiter, validate(loginSchema), login);
 router.post('/logout', requireAuth, logout);
 router.get('/me', requireAuth, getMe);

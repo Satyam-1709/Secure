@@ -56,6 +56,8 @@ const loginForm = document.getElementById('loginForm');
 if (loginForm) {
     let otpRequested = false;
     let otpVerified = false;
+    let currentUsername = '';
+    let currentPassword = '';
 
     const otpSection = document.getElementById('otp-section');
     const loginBtn = document.getElementById('loginBtn');
@@ -75,33 +77,76 @@ if (loginForm) {
         const otpInput = document.getElementById('otp').value;
 
         if (!otpRequested) {
-            showToast('Credentials accepted. Complete 2FA.', 'success');
-            if (otpSection) otpSection.classList.remove('hidden');
-            if (loginBtn) loginBtn.innerText = 'VERIFY OTP //>';
-            otpRequested = true;
+            // Request OTP first
+            if (!username || !password) {
+                showToast('Please enter username and password', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    currentUsername = username;
+                    currentPassword = password;
+                    otpRequested = true;
+                    showToast('Credentials accepted. Check for OTP.', 'success');
+                    if (otpSection) otpSection.classList.remove('hidden');
+                    if (loginBtn) loginBtn.innerText = 'VERIFY OTP //>';
+                    // Show OTP in dev mode
+                    if (data.otp) {
+                        showToast(`DEV MODE - Your OTP: ${data.otp}`, 'info');
+                    }
+                } else {
+                    showToast(data.error || 'Failed to request OTP', 'error');
+                }
+            } catch (err) {
+                showToast('Network interface error.', 'error');
+            }
             return;
         }
 
         if (otpRequested && !otpVerified) {
-            if (otpInput.length < 3) {
-                showToast('Invalid OTP Signature.', 'error');
+            // Verify OTP
+            if (!otpInput) {
+                showToast('Please enter OTP', 'error');
                 return;
             }
 
-            otpVerified = true;
-            showToast('OTP verified. Now touch the fingerprint sensor.', 'success');
-            if (loginBtn) loginBtn.innerText = 'WAITING FOR FINGERPRINT';
-            if (loginBtn) loginBtn.disabled = true;
-            if (fingerprintIcon) {
-                fingerprintIcon.classList.add('active');
-                fingerprintIcon.style.pointerEvents = 'auto';
-                fingerprintIcon.style.opacity = '1';
-                fingerprintIcon.style.borderColor = 'var(--neon-green)';
-                fingerprintIcon.style.boxShadow = '0 0 30px rgba(0, 255, 136, 0.6)';
-            }
-            if (fingerprintStatus) {
-                fingerprintStatus.textContent = 'OTP OK. Place your finger on the sensor to complete authentication.';
-                fingerprintStatus.classList.remove('hidden');
+            try {
+                const res = await fetch('/api/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername, otp: otpInput })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    otpVerified = true;
+                    showToast('OTP verified. Now touch the fingerprint sensor.', 'success');
+                    if (loginBtn) loginBtn.innerText = 'WAITING FOR FINGERPRINT';
+                    if (loginBtn) loginBtn.disabled = true;
+                    if (fingerprintIcon) {
+                        fingerprintIcon.classList.add('active');
+                        fingerprintIcon.style.pointerEvents = 'auto';
+                        fingerprintIcon.style.opacity = '1';
+                        fingerprintIcon.style.borderColor = 'var(--neon-green)';
+                        fingerprintIcon.style.boxShadow = '0 0 30px rgba(0, 255, 136, 0.6)';
+                    }
+                    if (fingerprintStatus) {
+                        fingerprintStatus.textContent = 'OTP OK. Place your finger on the sensor to complete authentication.';
+                        fingerprintStatus.classList.remove('hidden');
+                    }
+                } else {
+                    showToast(data.error || 'Invalid OTP', 'error');
+                }
+            } catch (err) {
+                showToast('Network interface error.', 'error');
             }
             return;
         }
@@ -114,9 +159,6 @@ if (loginForm) {
 
     if (fingerprintIcon) {
         fingerprintIcon.addEventListener('click', async () => {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-
             if (!otpVerified) {
                 showToast('Complete OTP verification first.', 'error');
                 return;
@@ -137,7 +179,7 @@ if (loginForm) {
                     const res = await fetch('/api/login', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username, password })
+                        body: JSON.stringify({ username: currentUsername, password: currentPassword })
                     });
                     if (res.ok) {
                         showToast('Fingerprint verified. ACCESS GRANTED', 'success');

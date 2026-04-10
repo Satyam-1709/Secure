@@ -55,6 +55,9 @@ if (registerForm) {
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
     let otpRequested = false;
+    let otpVerified = false;
+    let currentUsername = '';
+    let currentPassword = '';
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -65,39 +68,68 @@ if (loginForm) {
         const otpSection = document.getElementById('otp-section');
         const loginBtn = document.getElementById('loginBtn');
 
-        // Simulated OTP Flow for UI flair
         if (!otpRequested) {
-            showToast('Credentials accepted. Complete 2FA.', 'success');
-            otpSection.classList.remove('hidden');
-            loginBtn.innerText = 'VERIFY & ACCESS //>';
-            otpRequested = true;
-            return;
-        }
-
-        if (otpRequested && otpInput.length < 3) {
-            showToast('Invalid OTP Signature.', 'error');
-            return;
-        }
-
-        try {
-            loginBtn.innerText = 'AUTHENTICATING...';
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            });
-            const data = await res.json();
-            
-            if (res.ok) {
-                showToast('ACCESS GRANTED', 'success');
-                setTimeout(() => window.location.href = '/dashboard.html', 1000);
-            } else {
-                showToast(data.error, 'error');
-                loginBtn.innerText = 'Initialize Auth_Seq //>';
+            // Request OTP first
+            if (!username || !password) {
+                showToast('Please enter username and password', 'error');
+                return;
             }
-        } catch (err) {
-            showToast('Connection Refused.', 'error');
-            loginBtn.innerText = 'Initialize Auth_Seq //>';
+
+            try {
+                const res = await fetch('/api/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    currentUsername = username;
+                    currentPassword = password;
+                    otpRequested = true;
+                    showToast('Credentials accepted. Check for OTP.', 'success');
+                    otpSection.classList.remove('hidden');
+                    loginBtn.innerText = 'VERIFY OTP //>';
+                    // Show OTP in dev mode
+                    if (data.otp) {
+                        showToast(`DEV MODE - Your OTP: ${data.otp}`, 'info');
+                    }
+                } else {
+                    showToast(data.error || 'Failed to request OTP', 'error');
+                }
+            } catch (err) {
+                showToast('Network interface error.', 'error');
+            }
+            return;
+        }
+
+        if (otpRequested && !otpVerified) {
+            // Verify OTP
+            if (!otpInput) {
+                showToast('Please enter OTP', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername, otp: otpInput })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    otpVerified = true;
+                    showToast('OTP verified. ACCESS GRANTED', 'success');
+                    loginBtn.innerText = 'Redirecting...';
+                    setTimeout(() => window.location.href = '/dashboard.html', 1000);
+                } else {
+                    showToast(data.error || 'Invalid OTP', 'error');
+                }
+            } catch (err) {
+                showToast('Network interface error.', 'error');
+            }
+            return;
         }
     });
 }

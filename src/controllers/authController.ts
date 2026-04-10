@@ -2,6 +2,83 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { getDb } from '../database';
 
+// Generate 6-digit OTP
+const generateOTP = (): string => {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
+export const requestOTP = async (req: Request, res: Response) => {
+    const { username, password } = req.body;
+    try {
+        const db = await getDb();
+        const user = await db.get('SELECT * FROM users WHERE username = ?', [username]);
+
+        if (!user) {
+            return res.status(401).json({ error: 'Invalid credentials' });
+        }
+
+        const match = await bcrypt.compare(password, user.password);
+        if (!match) {
+            return res.status(401).json({ error: 'Invalid credentials' });
+        }
+
+        // Generate OTP (valid for 5 minutes)
+        const otp = generateOTP();
+        const otpExpiry = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
+
+        await db.run('UPDATE users SET otp = ?, otp_expiry = ? WHERE id = ?', [otp, otpExpiry.toISOString(), user.id]);
+
+        // In production, send OTP via email/SMS. For now, return it (only in dev mode)
+        res.json({ 
+            message: 'OTP sent successfully',
+            otp: process.env.NODE_ENV === 'production' ? undefined : otp // Remove in production
+        });
+    } catch (error) {
+        console.error('OTP Request Error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const verifyOTP = async (req: Request, res: Response) => {
+    const { username, otp } = req.body;
+    try {
+        const db = await getDb();
+        const user = await db.get('SELECT * FROM users WHERE username = ?', [username]);
+
+        if (!user) {
+            return res.status(401).json({ error: 'User not found' });
+        }
+
+        // Check if OTP matches and hasn't expired
+        if (!user.otp || user.otp !== otp) {
+            return res.status(401).json({ error: 'Invalid OTP' });
+        }
+
+        const now = new Date();
+        const otpExpiry = new Date(user.otp_expiry);
+        if (now > otpExpiry) {
+            return res.status(401).json({ error: 'OTP expired' });
+        }
+
+        // Clear OTP after successful verification
+        await db.run('UPDATE users SET otp = NULL, otp_expiry = NULL WHERE id = ?', [user.id]);
+
+        // Regenerate session
+        req.session.regenerate((err) => {
+            if (err) return res.status(500).json({ error: 'Could not regenerate session' });
+            req.session.userId = user.id;
+            req.session.username = user.username;
+            req.session.save((saveErr) => {
+                if (saveErr) return res.status(500).json({ error: 'Could not save session' });
+                res.json({ message: 'OTP verified successfully!' });
+            });
+        });
+    } catch (error) {
+        console.error('OTP Verification Error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 export const register = async (req: Request, res: Response) => {
     const { username, password } = req.body;
     try {

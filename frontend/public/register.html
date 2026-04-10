@@ -5,11 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IntrusionX - Provisioning</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .strength-meter { margin-top: 0.5rem; height: 8px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+        .strength-bar { height: 100%; width: 0%; transition: all 0.3s ease; }
+        .strength-feedback { margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.9rem; }
+        .strength-strong { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.5); color: var(--neon-green); }
+        .strength-medium { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.5); color: #f59e0b; }
+        .strength-weak { background: rgba(255,51,102,0.1); border: 1px solid rgba(255,51,102,0.5); color: var(--danger-red); }
+        .strength-feedback ul { margin: 0.5rem 0 0 0; padding-left: 1.5rem; }
+        .strength-feedback li { margin: 0.25rem 0; }
+    </style>
 </head>
 <body>
     <div class="auth-wrapper">
         <div class="auth-card">
-            <h2 class="glitch-text">PROVISION ENTITY</h2>
+            <h2 class="glitch-text">🔐 PROVISION ENTITY</h2>
             <p class="subtitle">Register to the access grid</p>
 
             <form id="registerForm">
@@ -21,16 +31,18 @@
                     <label for="password">CREATE ENCRYPTION KEY</label>
                     <input type="password" id="password" required autocomplete="new-password" placeholder="••••••••">
                     <div class="strength-meter"><div class="strength-bar" id="strength-bar"></div></div>
+                    <div id="password-feedback"></div>
                 </div>
-                <button type="submit" class="btn">Execute Provisioning</button>
+                <button type="submit" class="btn">⚡ Execute Provisioning</button>
             </form>
 
             <div class="footer-link">
-                Already provisioned? <a href="/login.html">Establish Connection</a>
+                Already provisioned? <a href="/login.html">🔓 Establish Connection</a>
             </div>
         </div>
     </div>
     <script src="/js/utils.js"></script>
+    <script src="/js/password-strength.js"></script>
     <script src="/js/auth.js"></script>
 </body>
 </html>

@@ -3,34 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IntrusionX - Dashboard</title>
+    <title>IntrusionX - Security Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        #security-section { margin-top: 2rem; }
+        .section-title { color: var(--neon-blue); font-size: 1.3rem; margin: 1.5rem 0 1rem 0; text-transform: uppercase; border-bottom: 2px solid var(--neon-blue); padding-bottom: 0.5rem; }
+        
+        #security-score { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+        .score-display { display: flex; flex-direction: column; align-items: center; }
+        .score-number { font-size: 3rem; font-weight: bold; }
+        .score-label { font-size: 0.9rem; color: var(--text-secondary); }
+        
+        #login-history-list, #active-sessions-list, #security-alerts-list { display: grid; gap: 1rem; }
+        
+        .history-item, .session-item, .alert-item { 
+            background: rgba(0,255,136,0.05); 
+            border: 1px solid rgba(0,255,136,0.2); 
+            border-radius: 8px; 
+            padding: 1rem; 
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover, .session-item:hover { background: rgba(0,255,136,0.1); }
+        
+        .history-item.suspicious { background: rgba(255,51,102,0.1); border-color: rgba(255,51,102,0.5); }
+        
+        .history-header, .session-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .device-info, .device-name { color: var(--neon-blue); font-weight: 500; }
+        .location { color: var(--neon-green); }
+        
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .suspicious-badge { background: rgba(255,51,102,0.3); color: var(--danger-red); }
+        .current-badge { background: rgba(0,255,136,0.3); color: var(--neon-green); }
+        
+        .revoke-btn, .logout-all-btn { background: rgba(255,51,102,0.3); border: 1px solid var(--danger-red); color: var(--danger-red); padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; transition: all 0.3s; margin-top: 0.5rem; }
+        .revoke-btn:hover, .logout-all-btn:hover { background: var(--danger-red); color: white; }
+        
+        .severity-critical { border-left: 4px solid #ff0000; }
+        .severity-high { border-left: 4px solid #ff6600; }
+        .severity-medium { border-left: 4px solid #f59e0b; }
+        .severity-low { border-left: 4px solid #00ff88; }
+        
+        .alert-item { background: rgba(255,51,102,0.05); display: flex; gap: 1rem; align-items: flex-start; }
+        .alert-icon { font-size: 1.5rem; }
+        .alert-content { flex: 1; }
+        .alert-content h4 { margin: 0 0 0.5rem 0; color: var(--text-main); }
+        .alert-content p { margin: 0.25rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+        .severity-badge { padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        
+        .empty-state { text-align: center; color: var(--text-secondary); padding: 2rem; }
+        
+        #security-gauge { width: 100%; height: 150px; }
+    </style>
 </head>
 <body>
     <div class="dashboard-container">
         <!-- Dashboard Sidebar -->
         <div class="sidebar">
-            <div class="sidebar-logo">INTRUSION-X</div>
+            <div class="sidebar-logo">INTRUSION-X v2.0</div>
             <div class="nav-menu">
-                <div class="nav-item active">OVERVIEW</div>
-                <div class="nav-item">THREAT INTEL</div>
-                <div class="nav-item">NETWORK LOGS</div>
-                <div class="nav-item">SETTINGS</div>
+                <div class="nav-item active">🔐 SECURITY</div>
+                <div class="nav-item">⚡ OVERVIEW</div>
+                <div class="nav-item">📊 ANALYTICS</div>
+                <div class="nav-item">⚙️ SETTINGS</div>
             </div>
             <div style="flex: 1;"></div>
-            <button id="logoutBtn" class="btn btn-outline" style="border-color: var(--danger-red); color: var(--danger-red);">SEVER CONNECTION</button>
+            <button class="btn btn-outline logout-all-btn" onclick="logoutAllDevices()" style="width: 100%; margin-bottom: 1rem;">LOGOUT ALL</button>
+            <button id="logoutBtn" class="btn btn-outline" style="border-color: var(--danger-red); color: var(--danger-red); width: 100%;">🔓 DISCONNECT</button>
         </div>
 
         <div class="main-content" id="dashboard-content" class="hidden">
             <div class="topbar">
                 <h2 style="color: var(--neon-blue); margin: 0; display: flex; align-items: center; gap: 15px;">
                     <div class="radar-container" style="width: 30px; height: 30px;"><div class="radar-sweep"></div></div>
-                    DEFENSE GRID ACTIVE
+                    🛡️ SECURITY OPERATIONS CENTER
                 </h2>
-                <div class="profile-tag">USER: <span id="profileName">--</span></div>
+                <div class="profile-tag">👤 <span id="profileName">--</span></div>
             </div>
 
-            <!-- Threat Simulation Panel -->
+            <!-- Security Dashboard Section -->
+            <div id="security-section">
+                <!-- Security Score -->
+                <div class="section-title">⚡ Security Score</div>
+                <div id="security-score"></div>
+
+                <!-- Active Sessions -->
+                <div class="section-title">📱 Active Sessions</div>
+                <button class="btn btn-danger" style="margin-bottom: 1rem;" onclick="logoutAllDevices()">🔒 Logout All Devices</button>
+                <div id="active-sessions-list"></div>
+
+                <!-- Login History -->
+                <div class="section-title">📜 Login History</div>
+                <div id="login-history-list"></div>
+
+                <!-- Security Alerts -->
+                <div class="section-title">🚨 Security Alerts</div>
+                <div id="security-alerts-list"></div>
+            </div>
+
+            <!-- Original Dashboard Content -->
             <div class="threat-panel hidden" id="threatPanel">
                 <h3 class="blinking">⚠️ CRITICAL THREAT DETECTED</h3>
                 <p>Unauthorized access attempt blocked from IP: 192.168.x.x</p>
@@ -38,19 +109,19 @@
                 <button class="btn btn-danger" style="margin-top: 1rem; width: auto;" onclick="document.getElementById('threatPanel').classList.add('hidden');">NEUTRALIZE THREAT</button>
             </div>
 
-            <div class="flex-between" style="margin-bottom: 1.5rem;">
-                <h3 style="color: var(--text-main); margin: 0;">AI MONITORING MODULE</h3>
-                <button class="btn btn-danger" id="simulateAttackBtn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;">SIMULATE ATTACK</button>
+            <div class="flex-between" style="margin-bottom: 1.5rem; margin-top: 2rem;">
+                <h3 style="color: var(--text-main); margin: 0;">📡 AI MONITORING MODULE</h3>
+                <button class="btn btn-danger" id="simulateAttackBtn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;">⚡ SIMULATE ATTACK</button>
             </div>
 
             <div class="grid-cards">
                 <div class="card">
                     <h3>SESSION STATUS</h3>
-                    <p style="color: var(--neon-green);" class="blinking">ACTIVE & SECURE</p>
+                    <p style="color: var(--neon-green);" class="blinking">✅ ACTIVE & SECURE</p>
                 </div>
                 <div class="card">
                     <h3>THREAT LEVEL</h3>
-                    <p id="threatLevelStatus" style="color: var(--neon-blue);">NOMINAL</p>
+                    <p id="threatLevelStatus" style="color: var(--neon-blue);">🟢 NOMINAL</p>
                 </div>
                 <div class="card">
                     <h3>SYSTEM ID</h3>
@@ -67,7 +138,7 @@
             </div>
 
             <div class="card">
-                <h3>LIVE BEHAVIOR TRACKING</h3>
+                <h3>📊 LIVE BEHAVIOR TRACKING</h3>
                 <div class="threat-log" id="behaviorLog" style="height: 180px; background: rgba(0,0,0,0.8);">
                     <p>[SYS] Initializing AI Monitoring Protocol...</p>
                     <p>[AI] Baseline behavior established.</p>
@@ -79,5 +150,6 @@
     
     <script src="/js/utils.js"></script>
     <script src="/js/auth.js"></script>
+    <script src="/js/security-dashboard.js"></script>
 </body>
 </html>
