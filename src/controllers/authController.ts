@@ -77,3 +77,54 @@ export const getMe = async (req: Request, res: Response) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
+
+export const updateProfile = async (req: Request, res: Response) => {
+    const { username } = req.body;
+    try {
+        const db = await getDb();
+        
+        // Check if new username already exists
+        if (username) {
+            const existingUser = await db.get('SELECT id FROM users WHERE username = ? AND id != ?', [username, req.session.userId]);
+            if (existingUser) {
+                return res.status(400).json({ error: 'Username already taken' });
+            }
+            await db.run('UPDATE users SET username = ? WHERE id = ?', [username, req.session.userId]);
+            req.session.username = username;
+        }
+        
+        const user = await db.get('SELECT id, username, created_at, last_login FROM users WHERE id = ?', [req.session.userId]);
+        res.json({ message: 'Profile updated successfully', user });
+    } catch (error) {
+        console.error('Update Error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const deleteAccount = async (req: Request, res: Response) => {
+    try {
+        const db = await getDb();
+        await db.run('DELETE FROM users WHERE id = ?', [req.session.userId]);
+        
+        req.session.destroy((err) => {
+            if (err) {
+                return res.status(500).json({ error: 'Could not delete account' });
+            }
+            res.json({ message: 'Account deleted successfully' });
+        });
+    } catch (error) {
+        console.error('Delete Error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+export const getAllUsers = async (req: Request, res: Response) => {
+    try {
+        const db = await getDb();
+        const users = await db.all('SELECT id, username, created_at, last_login FROM users');
+        res.json({ users, total: users.length });
+    } catch (error) {
+        console.error('Fetch Error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};

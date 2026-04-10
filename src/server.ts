@@ -3,7 +3,6 @@ dotenv.config();
 
 import express from 'express';
 import session from 'express-session';
-import sqliteStoreFactory from 'connect-sqlite3';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import path from 'path';
@@ -19,7 +18,6 @@ declare module 'express-session' {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SQLiteStore = sqliteStoreFactory(session);
 
 // 1. Industrial Logging
 app.use(morgan('dev'));
@@ -43,10 +41,6 @@ app.use(express.urlencoded({ extended: true }));
 
 // 4. Session Management
 app.use(session({
-    store: new SQLiteStore({
-        db: 'sessions.sqlite',
-        dir: path.join(__dirname, '../')
-    }) as any,
     secret: process.env.SESSION_SECRET || 'super_secret_enterprise_key_999',
     resave: false,
     saveUninitialized: false,
@@ -61,6 +55,11 @@ app.use(session({
 
 // 5. Static Files (Frontend)
 app.use(express.static(path.join(__dirname, '../public')));
+
+// Health Check Endpoint
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'Backend API is running', timestamp: new Date().toISOString() });
+});
 
 // 6. Mount MVC Routes
 app.use('/api', authRoutes);
