@@ -57,21 +57,27 @@ if (loginForm) {
     let otpRequested = false;
     let otpVerified = false;
 
+    const otpSection = document.getElementById('otp-section');
+    const loginBtn = document.getElementById('loginBtn');
+    const fingerprintIcon = document.getElementById('fingerprintIcon');
+    const fingerprintStatus = document.getElementById('fingerprint-status');
+
+    if (fingerprintIcon) {
+        fingerprintIcon.style.pointerEvents = 'none';
+        fingerprintIcon.style.opacity = '0.5';
+    }
+
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;
         const otpInput = document.getElementById('otp').value;
-        const otpSection = document.getElementById('otp-section');
-        const loginBtn = document.getElementById('loginBtn');
-        const fingerprintIcon = document.getElementById('fingerprintIcon');
-        const fingerprintStatus = document.getElementById('fingerprint-status');
 
         if (!otpRequested) {
             showToast('Credentials accepted. Complete 2FA.', 'success');
-            otpSection.classList.remove('hidden');
-            loginBtn.innerText = 'VERIFY OTP //>';
+            if (otpSection) otpSection.classList.remove('hidden');
+            if (loginBtn) loginBtn.innerText = 'VERIFY OTP //>';
             otpRequested = true;
             return;
         }
@@ -83,11 +89,13 @@ if (loginForm) {
             }
 
             otpVerified = true;
-            showToast('OTP verified. Now touch fingerprint sensor.', 'success');
-            loginBtn.innerText = 'WAITING FOR FINGERPRINT';
-            loginBtn.disabled = true;
+            showToast('OTP verified. Now touch the fingerprint sensor.', 'success');
+            if (loginBtn) loginBtn.innerText = 'WAITING FOR FINGERPRINT';
+            if (loginBtn) loginBtn.disabled = true;
             if (fingerprintIcon) {
                 fingerprintIcon.classList.add('active');
+                fingerprintIcon.style.pointerEvents = 'auto';
+                fingerprintIcon.style.opacity = '1';
                 fingerprintIcon.style.borderColor = 'var(--neon-green)';
                 fingerprintIcon.style.boxShadow = '0 0 30px rgba(0, 255, 136, 0.6)';
             }
@@ -98,25 +106,23 @@ if (loginForm) {
             return;
         }
 
-        // If fingerprint step is not completed yet
-        if (otpVerified && loginBtn.disabled) {
+        if (otpVerified && loginBtn && loginBtn.disabled) {
             showToast('Touch the fingerprint sensor to finish login.', 'info');
             return;
         }
     });
 
-    const fingerprintIcon = document.getElementById('fingerprintIcon');
-    const fingerprintStatus = document.getElementById('fingerprint-status');
     if (fingerprintIcon) {
         fingerprintIcon.addEventListener('click', async () => {
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-            const loginBtn = document.getElementById('loginBtn');
 
             if (!otpVerified) {
                 showToast('Complete OTP verification first.', 'error');
                 return;
             }
+
+            if (fingerprintStatus) {
                 fingerprintStatus.textContent = 'Scanning fingerprint...';
                 fingerprintStatus.classList.remove('hidden');
             }
@@ -133,8 +139,6 @@ if (loginForm) {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ username, password })
                     });
-                    const data = await res.json();
-
                     if (res.ok) {
                         showToast('Fingerprint verified. ACCESS GRANTED', 'success');
                         setTimeout(() => window.location.href = '/dashboard.html', 1000);
